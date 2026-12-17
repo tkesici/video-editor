@@ -74,21 +74,23 @@ jobs:
           ARM_FFMPEG="/tmp/ff-arm64/node_modules/ffmpeg-static/ffmpeg"
           ARM_FFPROBE=$(find /tmp/ff-arm64/node_modules/ffprobe-static/bin/darwin -name ffprobe | head -n 1)
 
-          if arch -x86_64 npm --prefix /tmp/ff-x64 install --no-save ffmpeg-static ffprobe-static; then
-            X64_FFMPEG="/tmp/ff-x64/node_modules/ffmpeg-static/ffmpeg"
-            X64_FFPROBE=$(find /tmp/ff-arm64 /tmp/ff-x64 -path "*darwin*x64*ffprobe" 2>/dev/null | head -n 1)
-            if [ -f "$X64_FFMPEG" ] && [ -f "$ARM_FFMPEG" ]; then
-              lipo -create "$ARM_FFMPEG" "$X64_FFMPEG" -output build-resources/bin/mac/ffmpeg
-            else
-              cp "$ARM_FFMPEG" build-resources/bin/mac/ffmpeg
-            fi
-            if [ -n "$X64_FFPROBE" ] && [ -f "$X64_FFPROBE" ] && [ -f "$ARM_FFPROBE" ] && [ "$X64_FFPROBE" != "$ARM_FFPROBE" ]; then
-              lipo -create "$ARM_FFPROBE" "$X64_FFPROBE" -output build-resources/bin/mac/ffprobe
-            else
-              cp "$ARM_FFPROBE" build-resources/bin/mac/ffprobe
-            fi
+          npm_config_arch=x64 npm --prefix /tmp/ff-x64 install --no-save ffmpeg-static ffprobe-static || true
+          X64_FFMPEG="/tmp/ff-x64/node_modules/ffmpeg-static/ffmpeg"
+          X64_FFPROBE=$(find /tmp/ff-arm64 /tmp/ff-x64 -path "*darwin*x64*ffprobe" 2>/dev/null | head -n 1)
+
+          ARM_ARCH=$(lipo -archs "$ARM_FFMPEG" 2>/dev/null || echo "")
+          X64_ARCH=$(lipo -archs "$X64_FFMPEG" 2>/dev/null || echo "")
+          if [ -n "$ARM_ARCH" ] && [ -n "$X64_ARCH" ] && [ "$ARM_ARCH" != "$X64_ARCH" ]; then
+            lipo -create "$ARM_FFMPEG" "$X64_FFMPEG" -output build-resources/bin/mac/ffmpeg
           else
             cp "$ARM_FFMPEG" build-resources/bin/mac/ffmpeg
+          fi
+
+          P_ARM_ARCH=$(lipo -archs "$ARM_FFPROBE" 2>/dev/null || echo "")
+          P_X64_ARCH=$(lipo -archs "$X64_FFPROBE" 2>/dev/null || echo "")
+          if [ -n "$P_ARM_ARCH" ] && [ -n "$P_X64_ARCH" ] && [ "$P_ARM_ARCH" != "$P_X64_ARCH" ]; then
+            lipo -create "$ARM_FFPROBE" "$X64_FFPROBE" -output build-resources/bin/mac/ffprobe
+          else
             cp "$ARM_FFPROBE" build-resources/bin/mac/ffprobe
           fi
 

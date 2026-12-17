@@ -9,8 +9,8 @@
     "dev": "vite",
     "build": "tsc && vite build && node scripts/build-electron.mjs",
     "prepare:build": "node scripts/prepare-build.mjs",
-    "build:exe": "npm run build && npm run prepare:build && electron-builder --win",
-    "build:mac": "npm run build && npm run prepare:build && electron-builder --mac"
+    "build:exe": "npm run build && npm run prepare:build && electron-builder --win --publish never",
+    "build:mac": "npm run build && npm run prepare:build && electron-builder --mac --publish never"
   },
   "dependencies": {
     "lucide-react": "^0.511.0",
