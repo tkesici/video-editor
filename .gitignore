@@ -1,0 +1,7 @@
+node_modules/
+dist/
+dist-electron/
+dist-release/
+build-resources/bin/
+*.log
+.DS_Store

@@ -1,0 +1,32 @@
+{
+  "name": "video-editor",
+  "version": "1.0.0",
+  "description": "Video Editor - Professional Multi-Track Desktop Video Editor for Windows and macOS",
+  "main": "dist-electron/main.cjs",
+  "author": "Video Editor",
+  "license": "MIT",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc && vite build && node scripts/build-electron.mjs",
+    "prepare:build": "node scripts/prepare-build.mjs",
+    "build:exe": "npm run build && npm run prepare:build && electron-builder --win",
+    "build:mac": "npm run build && npm run prepare:build && electron-builder --mac"
+  },
+  "dependencies": {
+    "lucide-react": "^0.511.0",
+    "react": "^19.1.0",
+    "react-dom": "^19.1.0",
+    "zustand": "^5.0.5"
+  },
+  "devDependencies": {
+    "@tailwindcss/vite": "^4.1.7",
+    "@types/react": "^19.1.2",
+    "@types/react-dom": "^19.1.2",
+    "@vitejs/plugin-react": "^4.4.1",
+    "electron": "^36.2.1",
+    "electron-builder": "^26.0.12",
+    "esbuild": "^0.25.4",
+    "tailwindcss": "^4.1.7",
+    "typescript": "^5.8.3"
+  }
+}

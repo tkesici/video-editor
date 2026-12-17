@@ -1,0 +1,53 @@
+appId: com.videoeditor.desktop
+productName: Video Editor
+directories:
+  output: dist-release
+  buildResources: build-resources
+files:
+  - dist/**/*
+  - dist-electron/**/*
+  - package.json
+win:
+  icon: build-resources/icon.ico
+  extraResources:
+    - from: build-resources/bin/win
+      to: bin
+      filter:
+        - "*.exe"
+  target:
+    - target: nsis
+      arch:
+        - x64
+    - target: dir
+      arch:
+        - x64
+  signAndEditExecutable: true
+nsis:
+  oneClick: false
+  allowToChangeInstallationDirectory: true
+  createDesktopShortcut: true
+  createStartMenuShortcut: true
+  shortcutName: Video Editor
+mac:
+  icon: build-resources/icon.icns
+  category: public.app-category.video
+  darkModeSupport: true
+  hardenedRuntime: false
+  gatekeeperAssess: false
+  extraResources:
+    - from: build-resources/bin/mac
+      to: bin
+      filter:
+        - "ffmpeg"
+        - "ffprobe"
+  target:
+    - target: dmg
+      arch:
+        - arm64
+        - x64
+    - target: zip
+      arch:
+        - arm64
+        - x64
+dmg:
+  title: Video Editor
