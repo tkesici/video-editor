@@ -4,6 +4,8 @@
 
 ## İndirme (Download)
 
+- **Kullanım Kılavuzu (PDF):** [Video-Editor-Kullanim-Kilavuzu.pdf](docs/Video-Editor-Kullanim-Kilavuzu.pdf)
+
 Hazır kurulum dosyalarını (**Windows `.exe`** ve **macOS `.dmg` / `.zip`**) GitHub Releases sayfasından indirebilirsiniz:
 
 - **[Releases Sayfasına Git (Windows & macOS)](../../releases/latest)**
