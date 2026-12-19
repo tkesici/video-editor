@@ -645,26 +645,26 @@ export const PreviewMonitor: React.FC = () => {
   };
 
   return (
-    <section className="flex-1 bg-[#0f1012] flex flex-col min-w-0 min-h-0 overflow-hidden">
-      {/* Monitor Header */}
-      <div className="h-8 px-3 border-b border-[#2f333c] bg-[#1b1d22] flex items-center justify-between text-[11px] text-[#9197a3] shrink-0">
+    <section className="flex-1 bg-[#0d0e12] flex flex-col min-w-0 min-h-0 overflow-hidden">
+      {/* Slim Monitor Header */}
+      <div className="h-7 px-3 border-b border-[#2e323d] bg-[#1a1c22] flex items-center justify-between text-[11px] text-[#9197a3] shrink-0">
         <div className="flex items-center gap-2">
-          <span className="font-medium text-[#f1f3f5]">
+          <span className="font-semibold text-[#f1f3f5]">
             {language === 'tr' ? 'Önizleme' : 'Viewer'}
           </span>
           <span className="font-mono tabular-nums text-[#7c8390]">
-            {project.width}×{project.height} • {project.fps}fps
+            {project.width}×{project.height} • {project.fps}p
           </span>
         </div>
 
         <div className="flex items-center gap-2">
           {project.inPoint !== null && (
-            <span className="px-1.5 py-0.5 rounded bg-[#121316] border border-[#2f333c] text-[#4ade80] font-mono tabular-nums">
+            <span className="px-1.5 py-0.5 rounded bg-[#111317] border border-[#2e323d] text-[#4ade80] font-mono tabular-nums">
               IN {formatTimecode(project.inPoint, project.fps)}
             </span>
           )}
           {project.outPoint !== null && (
-            <span className="px-1.5 py-0.5 rounded bg-[#121316] border border-[#2f333c] text-[#fbbf24] font-mono tabular-nums">
+            <span className="px-1.5 py-0.5 rounded bg-[#111317] border border-[#2e323d] text-[#fbbf24] font-mono tabular-nums">
               OUT {formatTimecode(project.outPoint, project.fps)}
             </span>
           )}
@@ -680,146 +680,146 @@ export const PreviewMonitor: React.FC = () => {
         </div>
       </div>
 
-      {/* Canvas Viewport */}
-      <div className="flex-1 min-h-0 p-3 flex items-center justify-center relative monitor-well overflow-hidden">
-        <canvas
-          ref={canvasRef}
-          onMouseDown={handleCanvasMouseDown}
-          className="max-w-full max-h-full border border-[#262930] bg-black cursor-move shadow-xl shadow-black/50"
-          style={{
-            aspectRatio: `${project.width} / ${project.height}`,
-          }}
-        />
-      </div>
+      {/* Canvas Viewport + Floating Glass HUD Dock */}
+      <div className="flex-1 min-h-0 p-3 pb-2 flex flex-col items-center justify-center relative monitor-well overflow-hidden gap-2.5">
+        <div className="flex-1 min-h-0 w-full flex items-center justify-center overflow-hidden">
+          <canvas
+            ref={canvasRef}
+            onMouseDown={handleCanvasMouseDown}
+            className="max-w-full max-h-full rounded-md border border-[#2a2d36] bg-black cursor-move shadow-2xl shadow-black/70"
+            style={{
+              aspectRatio: `${project.width} / ${project.height}`,
+            }}
+          />
+        </div>
 
-      {/* Transport & Controls Bar */}
-      <div className="h-11 px-3 bg-[#1f2126] border-t border-[#2f333c] flex items-center justify-between gap-3 shrink-0">
-        {/* Timecode & In/Out */}
-        <div className="flex items-center gap-1.5 min-w-0">
-          <div className="font-mono tabular-nums text-xs bg-[#121316] border border-[#2f333c] rounded-md px-2.5 py-1 flex items-center gap-1.5">
-            <span className="text-[#f1f3f5] font-semibold">
-              {formatTimecode(playhead, project.fps)}
+        {/* V2 Floating Transport HUD Capsule */}
+        <div className="w-full max-w-[680px] px-3.5 py-1.5 rounded-full bg-[#16181e]/95 border border-[#2e323d] shadow-xl flex items-center justify-between gap-2 shrink-0">
+          {/* Left: In/Out & Timecode */}
+          <div className="flex items-center gap-1.5 min-w-0">
+            <span className="font-mono tabular-nums text-[11px] text-[#9197a3] hidden sm:inline">
+              <strong className="text-[#f1f3f5]">{formatTimecode(playhead, project.fps)}</strong>
+              <span className="mx-1 text-[#4b5160]">/</span>
+              {formatTimecode(totalDuration, project.fps)}
             </span>
-            <span className="text-[#4b5160]">/</span>
-            <span className="text-[#9197a3]">{formatTimecode(totalDuration, project.fps)}</span>
+
+            <button
+              onClick={() => updateProject({ inPoint: playhead }, false)}
+              className="p-1 rounded-full hover:bg-[#242833] text-[#9197a3] hover:text-[#4ade80] transition cursor-pointer"
+              title={t.setIn}
+            >
+              <Flag className="w-3.5 h-3.5" />
+            </button>
+            <button
+              onClick={() => updateProject({ outPoint: playhead }, false)}
+              className="p-1 rounded-full hover:bg-[#242833] text-[#9197a3] hover:text-[#fbbf24] transition cursor-pointer"
+              title={t.setOut}
+            >
+              <Flag className="w-3.5 h-3.5 scale-x-[-1]" />
+            </button>
           </div>
 
-          <button
-            onClick={() => updateProject({ inPoint: playhead }, false)}
-            className="p-1.5 rounded bg-[#121316] hover:bg-[#262930] border border-[#2f333c] text-[#9197a3] hover:text-[#4ade80] transition cursor-pointer"
-            title={t.setIn}
-          >
-            <Flag className="w-3.5 h-3.5" />
-          </button>
-          <button
-            onClick={() => updateProject({ outPoint: playhead }, false)}
-            className="p-1.5 rounded bg-[#121316] hover:bg-[#262930] border border-[#2f333c] text-[#9197a3] hover:text-[#fbbf24] transition cursor-pointer"
-            title={t.setOut}
-          >
-            <Flag className="w-3.5 h-3.5 scale-x-[-1]" />
-          </button>
-        </div>
+          {/* Center Transport */}
+          <div className="flex items-center gap-0.5">
+            <button
+              onClick={() => {
+                setIsPlaying(false);
+                setPlayhead(0);
+              }}
+              className="p-1 rounded-full hover:bg-[#242833] text-[#d1d5db] transition cursor-pointer"
+              title="Start (Home)"
+            >
+              <ChevronFirst className="w-3.5 h-3.5" />
+            </button>
+            <button
+              onClick={() => stepFrame(-1)}
+              className="p-1 rounded-full hover:bg-[#242833] text-[#d1d5db] transition cursor-pointer"
+              title="Prev Frame (←)"
+            >
+              <SkipBack className="w-3.5 h-3.5" />
+            </button>
 
-        {/* Center Transport */}
-        <div className="flex items-center gap-1">
-          <button
-            onClick={() => {
-              setIsPlaying(false);
-              setPlayhead(0);
-            }}
-            className="p-1.5 rounded hover:bg-[#262930] text-[#d1d5db] transition cursor-pointer"
-            title="Start (Home)"
-          >
-            <ChevronFirst className="w-4 h-4" />
-          </button>
-          <button
-            onClick={() => stepFrame(-1)}
-            className="p-1.5 rounded hover:bg-[#262930] text-[#d1d5db] transition cursor-pointer"
-            title="Prev Frame (←)"
-          >
-            <SkipBack className="w-4 h-4" />
-          </button>
+            <button
+              onClick={togglePlay}
+              className={`w-7 h-7 rounded-full flex items-center justify-center mx-1 transition cursor-pointer ${
+                isPlaying
+                  ? 'bg-[#ef4444] hover:bg-[#dc2626] text-white'
+                  : 'bg-[#2563eb] hover:bg-[#3b82f6] text-white'
+              }`}
+              title="Play / Pause (Space)"
+            >
+              {isPlaying ? <Pause className="w-3.5 h-3.5" /> : <Play className="w-3.5 h-3.5 ml-0.5" />}
+            </button>
 
-          <button
-            onClick={togglePlay}
-            className={`w-8 h-8 rounded-full flex items-center justify-center mx-1 transition cursor-pointer ${
-              isPlaying
-                ? 'bg-[#ef4444] hover:bg-[#dc2626] text-white'
-                : 'bg-[#f1f3f5] hover:bg-white text-[#16171a]'
-            }`}
-            title="Play / Pause (Space)"
-          >
-            {isPlaying ? <Pause className="w-4 h-4" /> : <Play className="w-4 h-4 ml-0.5" />}
-          </button>
+            <button
+              onClick={() => stepFrame(1)}
+              className="p-1 rounded-full hover:bg-[#242833] text-[#d1d5db] transition cursor-pointer"
+              title="Next Frame (→)"
+            >
+              <SkipForward className="w-3.5 h-3.5" />
+            </button>
+            <button
+              onClick={() => {
+                setIsPlaying(false);
+                setPlayhead(totalDuration);
+              }}
+              className="p-1 rounded-full hover:bg-[#242833] text-[#d1d5db] transition cursor-pointer"
+              title="End (End)"
+            >
+              <ChevronLast className="w-3.5 h-3.5" />
+            </button>
 
-          <button
-            onClick={() => stepFrame(1)}
-            className="p-1.5 rounded hover:bg-[#262930] text-[#d1d5db] transition cursor-pointer"
-            title="Next Frame (→)"
-          >
-            <SkipForward className="w-4 h-4" />
-          </button>
-          <button
-            onClick={() => {
-              setIsPlaying(false);
-              setPlayhead(totalDuration);
-            }}
-            className="p-1.5 rounded hover:bg-[#262930] text-[#d1d5db] transition cursor-pointer"
-            title="End (End)"
-          >
-            <ChevronLast className="w-4 h-4" />
-          </button>
+            <button
+              onClick={() =>
+                setPlaybackRate(playbackRate === 1 ? 2 : playbackRate === 2 ? 0.5 : 1)
+              }
+              className="ml-1 px-2 py-0.5 rounded-full bg-[#111317] hover:bg-[#242833] border border-[#2e323d] text-[10px] font-mono tabular-nums text-[#38bdf8] transition cursor-pointer"
+              title="Playback Speed"
+            >
+              {playbackRate}x
+            </button>
+          </div>
 
-          <button
-            onClick={() =>
-              setPlaybackRate(playbackRate === 1 ? 2 : playbackRate === 2 ? 0.5 : 1)
-            }
-            className="ml-1 px-2 py-0.5 rounded bg-[#121316] hover:bg-[#262930] border border-[#2f333c] text-[11px] font-mono tabular-nums text-[#d1d5db] transition cursor-pointer"
-            title="Playback Speed"
-          >
-            {playbackRate}x
-          </button>
-        </div>
+          {/* Right: VU Meter, Snapshot, Volume */}
+          <div className="flex items-center gap-1.5">
+            <div className="w-12 h-1.5 bg-[#111317] rounded-full overflow-hidden border border-[#2e323d] hidden md:block">
+              <div
+                className="h-full bg-[#4ade80] transition-all duration-75"
+                style={{ width: `${Math.round(vuLevel * 100)}%` }}
+              />
+            </div>
 
-        {/* Right: VU Meter, Snapshot, Volume */}
-        <div className="flex items-center gap-2">
-          <div className="w-16 h-1.5 bg-[#121316] rounded-full overflow-hidden border border-[#2f333c] hidden sm:block">
-            <div
-              className="h-full bg-[#4ade80] transition-all duration-75"
-              style={{ width: `${Math.round(vuLevel * 100)}%` }}
+            <button
+              onClick={handleSnapshot}
+              className="p-1 rounded-full hover:bg-[#242833] text-[#9197a3] hover:text-[#f1f3f5] transition cursor-pointer"
+              title={t.snapshotFrame}
+            >
+              <Camera className="w-3.5 h-3.5" />
+            </button>
+
+            <button
+              onClick={() => setMasterMuted(!masterMuted)}
+              className="p-1 rounded-full hover:bg-[#242833] text-[#d1d5db] transition cursor-pointer"
+            >
+              {masterMuted || masterVolume === 0 ? (
+                <VolumeX className="w-3.5 h-3.5 text-[#ef4444]" />
+              ) : (
+                <Volume2 className="w-3.5 h-3.5" />
+              )}
+            </button>
+            <input
+              type="range"
+              min={0}
+              max={1}
+              step={0.02}
+              value={masterMuted ? 0 : masterVolume}
+              onChange={(e) => {
+                setMasterMuted(false);
+                setMasterVolume(Number(e.target.value));
+              }}
+              className="w-14 cursor-pointer"
             />
           </div>
-
-          <button
-            onClick={handleSnapshot}
-            className="p-1.5 rounded hover:bg-[#262930] text-[#9197a3] hover:text-[#f1f3f5] transition cursor-pointer"
-            title={t.snapshotFrame}
-          >
-            <Camera className="w-4 h-4" />
-          </button>
-
-          <button
-            onClick={() => setMasterMuted(!masterMuted)}
-            className="p-1.5 rounded hover:bg-[#262930] text-[#d1d5db] transition cursor-pointer"
-          >
-            {masterMuted || masterVolume === 0 ? (
-              <VolumeX className="w-4 h-4 text-[#ef4444]" />
-            ) : (
-              <Volume2 className="w-4 h-4" />
-            )}
-          </button>
-          <input
-            type="range"
-            min={0}
-            max={1}
-            step={0.02}
-            value={masterMuted ? 0 : masterVolume}
-            onChange={(e) => {
-              setMasterMuted(false);
-              setMasterVolume(Number(e.target.value));
-            }}
-            className="w-16 cursor-pointer"
-          />
         </div>
       </div>
     </section>

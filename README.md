@@ -9,9 +9,9 @@
 Hazır kurulum dosyalarını (**Windows `.exe`** ve **macOS `.dmg` / `.zip`**) GitHub Releases sayfasından indirebilirsiniz:
 
 - **[Releases Sayfasına Git (Windows & macOS)](../../releases/latest)**
-  - **Windows:** `Video.Editor.Setup.1.0.0.exe`
-  - **macOS (Apple Silicon M1/M2/M3/M4):** `Video.Editor-1.0.0-arm64.dmg` veya `.zip`
-  - **macOS (Intel):** `Video.Editor-1.0.0.dmg` veya `.zip`
+  - **Windows:** `Video.Editor.Setup.1.1.0.exe`
+  - **macOS (Apple Silicon M1/M2/M3/M4):** `Video.Editor-1.1.0-arm64.dmg` veya `.zip`
+  - **macOS (Intel):** `Video.Editor-1.1.0.dmg` veya `.zip`
 
 > **macOS Notu:** Uygulama henüz Apple Developer sertifikasıyla imzalanmadığı için macOS ilk açılışta uyarabilir. Sağ tık → **Aç** yapabilir veya Terminal'den `xattr -cr "/Applications/Video Editor.app"` komutunu çalıştırabilirsiniz.
 

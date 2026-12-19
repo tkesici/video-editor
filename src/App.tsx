@@ -228,7 +228,7 @@ export const App: React.FC = () => {
 
   return (
     <div
-      className="w-screen h-screen bg-[#16171a] text-[#f1f3f5] flex flex-col overflow-hidden"
+      className="w-screen h-screen bg-[#15171c] text-[#f1f3f5] flex flex-col overflow-hidden"
       onDragOver={(e) => {
         if (e.dataTransfer.types.includes('Files')) e.preventDefault();
       }}

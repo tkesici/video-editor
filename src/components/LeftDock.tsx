@@ -133,10 +133,14 @@ export const LeftDock: React.FC<LeftDockProps> = ({ onImportPaths, onOpenImportD
   };
 
   return (
-    <aside className="w-[300px] bg-[#1b1d22] border-r border-[#2f333c] flex flex-col shrink-0 overflow-hidden">
-      {/* Apple Pro Segmented Top Tabs */}
-      <div className="p-2 border-b border-[#2f333c] bg-[#1f2126]">
-        <div className="grid grid-cols-5 bg-[#121316] p-0.5 rounded-md border border-[#2f333c] gap-0.5">
+    <aside className="w-[300px] bg-[#1a1c22] border-r border-[#2e323d] flex flex-col shrink-0 overflow-hidden">
+      {/* V2 Final Cut Event Library Header & Segmented Browser Tabs */}
+      <div className="p-2 border-b border-[#2e323d] bg-[#1e2128] space-y-1.5">
+        <div className="flex items-center justify-between px-1 text-[10px] font-semibold uppercase tracking-wider text-[#9197a3]">
+          <span>{language === 'tr' ? 'Kütüphane • Medya' : 'Libraries • Events'}</span>
+          <span className="text-[#38bdf8] font-mono tabular-nums">{assets.length}</span>
+        </div>
+        <div className="grid grid-cols-5 bg-[#111317] p-0.5 rounded-md border border-[#2e323d] gap-0.5">
           {tabs.map((tab) => {
             const active = leftTab === tab.id;
             return (
@@ -145,7 +149,7 @@ export const LeftDock: React.FC<LeftDockProps> = ({ onImportPaths, onOpenImportD
                 onClick={() => setLeftTab(tab.id)}
                 className={`py-1.5 px-1 rounded flex flex-col items-center justify-center gap-0.5 transition cursor-pointer ${
                   active
-                    ? 'bg-[#2b2e36] text-[#f1f3f5] font-medium'
+                    ? 'bg-[#2563eb] text-white font-semibold'
                     : 'text-[#9197a3] hover:text-[#f1f3f5]'
                 }`}
               >
@@ -238,21 +242,25 @@ export const LeftDock: React.FC<LeftDockProps> = ({ onImportPaths, onOpenImportD
                       e.dataTransfer.effectAllowed = 'copy';
                     }}
                     onDoubleClick={() => addClipFromAsset(asset)}
-                    className="group bg-[#16171a] hover:bg-[#22252c] border border-[#2f333c] rounded-md overflow-hidden transition cursor-grab active:cursor-grabbing"
+                    className="group bg-[#111317] hover:bg-[#181b22] border border-[#2e323d] hover:border-[#2563eb] rounded-md overflow-hidden transition cursor-grab active:cursor-grabbing"
                   >
                     <div className="flex gap-2 p-2 items-center">
-                      <div className="w-16 h-11 rounded bg-[#0f1012] shrink-0 overflow-hidden relative flex items-center justify-center border border-[#2a2d35]">
+                      <div className="w-20 h-11 rounded bg-[#0b0c0f] shrink-0 overflow-hidden relative flex items-center justify-center border border-[#2e323d]">
                         {asset.thumbnailUrl ? (
-                          <img
-                            src={asset.thumbnailUrl}
-                            alt={asset.name}
-                            className="w-full h-full object-cover"
-                            draggable={false}
-                          />
+                          <>
+                            <img
+                              src={asset.thumbnailUrl}
+                              alt={asset.name}
+                              className="w-full h-full object-cover"
+                              draggable={false}
+                            />
+                            {/* Skimmer vertical bar indicator on hover */}
+                            <div className="absolute inset-y-0 left-1/2 w-0.5 bg-red-500 opacity-0 group-hover:opacity-100 transition pointer-events-none" />
+                          </>
                         ) : asset.type === 'audio' ? (
-                          <Music className="w-4 h-4 text-[#3b8c80]" />
+                          <Music className="w-4 h-4 text-[#22c55e]" />
                         ) : (
-                          <ImageIcon className="w-4 h-4 text-[#468062]" />
+                          <ImageIcon className="w-4 h-4 text-[#38bdf8]" />
                         )}
                         <span className="absolute bottom-0.5 right-0.5 bg-black/85 text-[9px] font-mono tabular-nums text-[#f1f3f5] px-1 rounded">
                           {formatDurationShort(asset.duration)}

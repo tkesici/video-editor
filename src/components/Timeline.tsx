@@ -359,29 +359,35 @@ export const Timeline: React.FC<TimelineProps> = ({ onImportPaths }) => {
     const asset = clip.assetId ? assetMap.get(clip.assetId) : undefined;
     const peaks = asset?.waveformPeaks;
 
+    const isSpineTrack = clip.trackId === 'track-v1';
+    const isConnectedAbove = clip.kind !== 'audio' && !isSpineTrack;
+    const isConnectedAudio = clip.kind === 'audio';
+
     const clipStyles =
       clip.kind === 'video'
         ? {
-            body: 'bg-[#22324a] border-[#4c7cc2]/70',
-            header: 'bg-[#2c4c7c]',
-            wave: 'bg-[#8db5eb]/80',
+            body: isSpineTrack
+              ? 'bg-[#1d4ed8] border-[#60a5fa]/80'
+              : 'bg-[#2c4470] border-[#60a5fa]/75',
+            header: isSpineTrack ? 'bg-[#1e40af]' : 'bg-[#365387]',
+            wave: 'bg-[#93c5fd]/85',
           }
         : clip.kind === 'image'
           ? {
-              body: 'bg-[#1e3529] border-[#468062]/70',
-              header: 'bg-[#2e5440]',
-              wave: 'bg-[#86efac]/70',
+              body: 'bg-[#1e3a5f] border-[#38bdf8]/75',
+              header: 'bg-[#274b7a]',
+              wave: 'bg-[#7dd3fc]/75',
             }
           : clip.kind === 'text'
             ? {
-                body: 'bg-[#2d2640] border-[#7362a3]/70',
-                header: 'bg-[#4d416e]',
-                wave: 'bg-[#c4b5fd]/70',
+                body: 'bg-[#363259] border-[#818cf8]/75',
+                header: 'bg-[#4b457a]',
+                wave: 'bg-[#c7d2fe]/75',
               }
             : {
-                body: 'bg-[#1a332f] border-[#3b8c80]/70',
-                header: 'bg-[#275b53]',
-                wave: 'bg-[#6ee7b7]/80',
+                body: 'bg-[#14532d] border-[#22c55e]/75',
+                header: 'bg-[#166534]',
+                wave: 'bg-[#4ade80]/85',
               };
 
     const isSelected = clip.id === selectedClipId;
@@ -452,6 +458,14 @@ export const Timeline: React.FC<TimelineProps> = ({ onImportPaths }) => {
           )}
         </div>
 
+        {/* V2 Magnetic Anchor Stem Indicator */}
+        {isConnectedAbove && (
+          <div className="absolute bottom-0 left-3 w-0.5 h-2.5 bg-[#60a5fa] pointer-events-none z-10" title="Connected B-Roll" />
+        )}
+        {isConnectedAudio && (
+          <div className="absolute top-0 left-3 w-0.5 h-2.5 bg-[#22c55e] pointer-events-none z-10" title="Connected Audio" />
+        )}
+
         {/* Transition Corner Indicators */}
         {clip.transitionIn !== 'none' && (
           <div
@@ -495,19 +509,19 @@ export const Timeline: React.FC<TimelineProps> = ({ onImportPaths }) => {
 
   return (
     <section
-      className="h-80 bg-[#16171a] border-t border-[#2f333c] flex flex-col shrink-0 select-none relative"
+      className="h-80 bg-[#15171c] border-t border-[#2e323d] flex flex-col shrink-0 select-none relative"
       onClick={() => setContextMenu(null)}
     >
-      {/* Timeline Action Toolbar */}
-      <div className="h-10 px-3 bg-[#1f2126] border-b border-[#2f333c] flex items-center justify-between gap-2 shrink-0">
+      {/* V2 Magnetic Storyline Toolbar */}
+      <div className="h-10 px-3 bg-[#1d2028] border-b border-[#2e323d] flex items-center justify-between gap-2 shrink-0">
         {/* Left: Tools & Editing Operations */}
         <div className="flex items-center gap-1.5 overflow-x-auto">
-          <div className="flex items-center bg-[#121316] p-0.5 rounded-md border border-[#2f333c]">
+          <div className="flex items-center bg-[#111317] p-0.5 rounded-md border border-[#2e323d]">
             <button
               onClick={() => setToolMode('select')}
               className={`px-2 py-1 rounded text-[11px] font-medium flex items-center gap-1 transition cursor-pointer ${
                 toolMode === 'select'
-                  ? 'bg-[#3478f6] text-white'
+                  ? 'bg-[#2563eb] text-white'
                   : 'text-[#9197a3] hover:text-[#f1f3f5]'
               }`}
               title={t.toolSelect}
@@ -657,19 +671,20 @@ export const Timeline: React.FC<TimelineProps> = ({ onImportPaths }) => {
       <div
         ref={scrollContainerRef}
         onWheel={handleWheel}
-        className="flex-1 overflow-auto relative bg-[#141518]"
+        className="flex-1 overflow-auto relative bg-[#13151b]"
       >
         <div
           className="relative min-h-full"
           style={{ width: TRACK_HEADER_WIDTH + timelineWidthPx }}
         >
           {/* Sticky Time Ruler Row */}
-          <div className="sticky top-0 z-30 flex h-7 bg-[#1f2126] border-b border-[#2f333c]">
+          <div className="sticky top-0 z-30 flex h-7 bg-[#1d2028] border-b border-[#2e323d]">
             <div
-              className="sticky left-0 z-40 shrink-0 bg-[#1f2126] border-r border-[#2f333c] px-3 flex items-center text-[10px] font-semibold uppercase tracking-wider text-[#9197a3]"
+              className="sticky left-0 z-40 shrink-0 bg-[#1d2028] border-r border-[#2e323d] px-3 flex items-center justify-between text-[10px] font-semibold uppercase tracking-wider text-[#9197a3]"
               style={{ width: TRACK_HEADER_WIDTH }}
             >
-              {language === 'tr' ? 'Kanallar' : 'Tracks'}
+              <span>{language === 'tr' ? 'Hikâye Şeridi' : 'Storyline'}</span>
+              <span className="text-[9px] text-[#38bdf8]">MAGNET</span>
             </div>
 
             <div
@@ -842,7 +857,11 @@ export const Timeline: React.FC<TimelineProps> = ({ onImportPaths }) => {
                       }
                     }}
                     className={`flex-1 relative ${
-                      track.locked ? 'bg-[#111215] opacity-60' : 'bg-[#141518]'
+                      track.locked
+                        ? 'bg-[#101216] opacity-60'
+                        : track.id === 'track-v1'
+                          ? 'bg-[#0e1014] border-y border-[#2d323f]'
+                          : 'bg-[#14161c]'
                     }`}
                   >
                     {trackClips.map(renderClipVisuals)}
@@ -860,14 +879,14 @@ export const Timeline: React.FC<TimelineProps> = ({ onImportPaths }) => {
             )}
           </div>
 
-          {/* Global Terracotta-Red Playhead Line (matching Favicon C) */}
+          {/* V2 Skimmer / Playhead Diamond Line */}
           <div
             className="absolute top-0 bottom-0 w-0.5 bg-[#ef4444] z-40 pointer-events-none"
             style={{ left: TRACK_HEADER_WIDTH + playhead * pixelsPerSecond }}
           >
             <div
               onMouseDown={startScrubRuler}
-              className="w-0 h-0 -ml-[5px] border-l-[6px] border-l-transparent border-r-[6px] border-r-transparent border-t-[9px] border-t-[#ef4444] pointer-events-auto cursor-ew-resize"
+              className="w-2.5 h-2.5 bg-[#ef4444] -ml-[4px] mt-0.5 rotate-45 pointer-events-auto cursor-ew-resize shadow"
             />
           </div>
         </div>

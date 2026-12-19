@@ -15,6 +15,7 @@ import {
 import { useEditorStore } from '../store/editorStore';
 import { TRANSLATIONS } from '../shared/i18n';
 import { CANVAS_PRESETS } from '../shared/presets';
+import { formatTimecode } from '../utils/time';
 import { AppLogo } from './AppLogo';
 
 interface TopBarProps {
@@ -26,6 +27,8 @@ export const TopBar: React.FC<TopBarProps> = () => {
     language,
     setLanguage,
     project,
+    playhead,
+    isPlaying,
     updateProject,
     projectFilePath,
     setProjectFilePath,
@@ -91,17 +94,17 @@ export const TopBar: React.FC<TopBarProps> = () => {
 
   return (
     <header
-      className={`h-11 bg-[#1f2126] border-b border-[#2f333c] flex items-center justify-between px-3 select-none shrink-0 ${
+      className={`h-11 bg-[#1e2128] border-b border-[#2e323d] flex items-center justify-between px-3 select-none shrink-0 ${
         isMac ? 'pl-20' : ''
       }`}
       style={{ WebkitAppRegion: 'drag' } as React.CSSProperties}
     >
       {/* Left: Brand, File Controls & History */}
       <div
-        className="flex items-center gap-2.5"
+        className="flex items-center gap-2"
         style={{ WebkitAppRegion: 'no-drag' } as React.CSSProperties}
       >
-        <div className="flex items-center gap-2 pr-2.5 border-r border-[#2f333c]">
+        <div className="flex items-center gap-2 pr-2.5 border-r border-[#2e323d]">
           <AppLogo className="w-6 h-6 shrink-0" />
           <span className="font-semibold text-[13px] tracking-tight text-[#f1f3f5]">
             {t.appTitle}
@@ -111,29 +114,29 @@ export const TopBar: React.FC<TopBarProps> = () => {
         <input
           value={project.name}
           onChange={(e) => updateProject({ name: e.target.value }, false)}
-          className="bg-[#121316] hover:bg-[#16171a] focus:bg-[#121316] text-xs font-medium text-[#f1f3f5] px-2.5 py-1 rounded-md border border-[#2f333c] focus:border-[#3478f6] outline-none w-44 transition"
+          className="bg-[#111317] hover:bg-[#15171c] focus:bg-[#0b0c0f] text-xs font-medium text-[#f1f3f5] px-2.5 py-1 rounded-md border border-[#2e323d] focus:border-[#2563eb] outline-none w-36 transition"
           title={project.name}
         />
 
         {/* Segmented File Buttons */}
-        <div className="flex items-center bg-[#121316] p-0.5 rounded-md border border-[#2f333c]">
+        <div className="flex items-center bg-[#111317] p-0.5 rounded-md border border-[#2e323d]">
           <button
             onClick={() => newProject()}
-            className="p-1.5 rounded hover:bg-[#262930] text-[#9197a3] hover:text-[#f1f3f5] transition cursor-pointer"
+            className="p-1.5 rounded hover:bg-[#242833] text-[#9197a3] hover:text-[#f1f3f5] transition cursor-pointer"
             title={t.newProject}
           >
             <FilePlus className="w-3.5 h-3.5" />
           </button>
           <button
             onClick={handleOpen}
-            className="p-1.5 rounded hover:bg-[#262930] text-[#9197a3] hover:text-[#f1f3f5] transition cursor-pointer"
+            className="p-1.5 rounded hover:bg-[#242833] text-[#9197a3] hover:text-[#f1f3f5] transition cursor-pointer"
             title={t.openProject}
           >
             <FolderOpen className="w-3.5 h-3.5" />
           </button>
           <button
             onClick={handleSave}
-            className="p-1.5 rounded hover:bg-[#262930] text-[#9197a3] hover:text-[#f1f3f5] transition cursor-pointer"
+            className="p-1.5 rounded hover:bg-[#242833] text-[#9197a3] hover:text-[#f1f3f5] transition cursor-pointer"
             title={`${t.saveProject} (Ctrl+S)`}
           >
             <Save className="w-3.5 h-3.5" />
@@ -141,11 +144,11 @@ export const TopBar: React.FC<TopBarProps> = () => {
         </div>
 
         {/* Segmented Undo / Redo */}
-        <div className="flex items-center bg-[#121316] p-0.5 rounded-md border border-[#2f333c]">
+        <div className="flex items-center bg-[#111317] p-0.5 rounded-md border border-[#2e323d]">
           <button
             onClick={undo}
             disabled={past.length === 0}
-            className="p-1.5 rounded hover:bg-[#262930] text-[#f1f3f5] disabled:opacity-30 disabled:pointer-events-none transition cursor-pointer"
+            className="p-1.5 rounded hover:bg-[#242833] text-[#f1f3f5] disabled:opacity-30 disabled:pointer-events-none transition cursor-pointer"
             title={`${t.undo} (Ctrl+Z)`}
           >
             <Undo2 className="w-3.5 h-3.5" />
@@ -153,7 +156,7 @@ export const TopBar: React.FC<TopBarProps> = () => {
           <button
             onClick={redo}
             disabled={future.length === 0}
-            className="p-1.5 rounded hover:bg-[#262930] text-[#f1f3f5] disabled:opacity-30 disabled:pointer-events-none transition cursor-pointer"
+            className="p-1.5 rounded hover:bg-[#242833] text-[#f1f3f5] disabled:opacity-30 disabled:pointer-events-none transition cursor-pointer"
             title={`${t.redo} (Ctrl+Y)`}
           >
             <Redo2 className="w-3.5 h-3.5" />
@@ -161,43 +164,52 @@ export const TopBar: React.FC<TopBarProps> = () => {
         </div>
       </div>
 
-      {/* Center: Sequence Resolution & FPS */}
+      {/* Center: V2 Final Cut LCD Timecode HUD & Sequence Telemetry */}
       <div
-        className="flex items-center gap-1.5 bg-[#121316] p-0.5 rounded-md border border-[#2f333c]"
+        className="fcp-lcd px-3 py-1 rounded-md border border-[#363c4a] flex items-center gap-3"
         style={{ WebkitAppRegion: 'no-drag' } as React.CSSProperties}
       >
+        <span className="font-mono text-[13px] font-bold tracking-wider text-[#38bdf8] tabular-nums">
+          {formatTimecode(playhead, project.fps)}
+        </span>
+
+        {/* Live Audio Activity LEDs */}
+        <div className="flex items-end gap-0.5 h-3.5 px-1 border-x border-[#2e323d]">
+          <span className={`w-1 rounded-xs transition-all ${isPlaying ? 'h-3 bg-emerald-400' : 'h-1.5 bg-emerald-500/40'}`} />
+          <span className={`w-1 rounded-xs transition-all ${isPlaying ? 'h-3.5 bg-emerald-400' : 'h-2 bg-emerald-500/40'}`} />
+          <span className={`w-1 rounded-xs transition-all ${isPlaying ? 'h-2.5 bg-sky-400' : 'h-1 bg-emerald-500/40'}`} />
+        </div>
+
         <select
           value={currentCanvasId}
           onChange={(e) => {
             const preset = CANVAS_PRESETS.find((p) => p.id === e.target.value);
             if (preset) updateProject({ width: preset.width, height: preset.height });
           }}
-          className="bg-transparent text-xs text-[#f1f3f5] rounded px-2 py-1 outline-none hover:bg-[#262930] cursor-pointer"
+          className="bg-transparent text-[11px] text-[#d1d5db] rounded px-1 py-0.5 outline-none hover:bg-[#242833] cursor-pointer"
           title={t.canvasSize}
         >
           {CANVAS_PRESETS.map((p) => (
-            <option key={p.id} value={p.id} className="bg-[#1b1d22] text-[#f1f3f5]">
+            <option key={p.id} value={p.id} className="bg-[#1a1c22] text-[#f1f3f5]">
               {language === 'tr' ? p.labelTr : p.labelEn}
             </option>
           ))}
           {currentCanvasId === 'custom' && (
-            <option value="custom" className="bg-[#1b1d22] text-[#f1f3f5]">
+            <option value="custom" className="bg-[#1a1c22] text-[#f1f3f5]">
               {project.width}×{project.height}
             </option>
           )}
         </select>
 
-        <div className="w-px h-4 bg-[#2f333c]" />
-
         <select
           value={project.fps}
           onChange={(e) => updateProject({ fps: Number(e.target.value) })}
-          className="bg-transparent text-xs text-[#f1f3f5] font-mono tabular-nums rounded px-2 py-1 outline-none hover:bg-[#262930] cursor-pointer"
+          className="bg-transparent text-[11px] text-[#9197a3] font-mono tabular-nums rounded px-1 py-0.5 outline-none hover:bg-[#242833] cursor-pointer"
           title={t.frameRate}
         >
           {[24, 25, 30, 50, 60].map((f) => (
-            <option key={f} value={f} className="bg-[#1b1d22] text-[#f1f3f5]">
-              {f} FPS
+            <option key={f} value={f} className="bg-[#1a1c22] text-[#f1f3f5]">
+              {f}P
             </option>
           ))}
         </select>
@@ -210,7 +222,7 @@ export const TopBar: React.FC<TopBarProps> = () => {
       >
         <button
           onClick={() => setShortcutsModalOpen(true)}
-          className="p-1.5 rounded-md bg-[#121316] hover:bg-[#262930] border border-[#2f333c] text-[#9197a3] hover:text-[#f1f3f5] transition cursor-pointer"
+          className="p-1.5 rounded-md bg-[#111317] hover:bg-[#242833] border border-[#2e323d] text-[#9197a3] hover:text-[#f1f3f5] transition cursor-pointer"
           title={t.shortcutsTitle}
         >
           <Keyboard className="w-3.5 h-3.5" />
@@ -218,7 +230,7 @@ export const TopBar: React.FC<TopBarProps> = () => {
 
         <button
           onClick={() => setLanguage(language === 'tr' ? 'en' : 'tr')}
-          className="flex items-center gap-1 px-2 py-1 rounded-md bg-[#121316] hover:bg-[#262930] text-xs font-medium text-[#f1f3f5] border border-[#2f333c] transition cursor-pointer"
+          className="flex items-center gap-1 px-2 py-1 rounded-md bg-[#111317] hover:bg-[#242833] text-xs font-medium text-[#f1f3f5] border border-[#2e323d] transition cursor-pointer"
           title="Dil / Language"
         >
           <Languages className="w-3.5 h-3.5 text-[#9197a3]" />
@@ -227,23 +239,23 @@ export const TopBar: React.FC<TopBarProps> = () => {
 
         <button
           onClick={() => setExportModalOpen(true)}
-          className="flex items-center gap-1.5 px-3.5 py-1.5 rounded-md bg-[#3478f6] hover:bg-[#4686f7] text-white text-xs font-semibold transition cursor-pointer"
+          className="flex items-center gap-1.5 px-3.5 py-1.5 rounded-md bg-[#2563eb] hover:bg-[#3b82f6] text-white text-xs font-semibold shadow-sm transition cursor-pointer"
         >
           <Download className="w-3.5 h-3.5" />
           <span>{t.export}</span>
         </button>
 
         {!isMac && (
-          <div className="flex items-center ml-1 border-l border-[#2f333c] pl-1.5 gap-0.5">
+          <div className="flex items-center ml-1 border-l border-[#2e323d] pl-1.5 gap-0.5">
             <button
               onClick={() => window.novacut?.minimizeWindow()}
-              className="w-7 h-7 flex items-center justify-center rounded hover:bg-[#262930] text-[#9197a3] hover:text-[#f1f3f5] transition cursor-pointer"
+              className="w-7 h-7 flex items-center justify-center rounded hover:bg-[#242833] text-[#9197a3] hover:text-[#f1f3f5] transition cursor-pointer"
             >
               <Minimize2 className="w-3.5 h-3.5" />
             </button>
             <button
               onClick={() => window.novacut?.maximizeWindow()}
-              className="w-7 h-7 flex items-center justify-center rounded hover:bg-[#262930] text-[#9197a3] hover:text-[#f1f3f5] transition cursor-pointer"
+              className="w-7 h-7 flex items-center justify-center rounded hover:bg-[#242833] text-[#9197a3] hover:text-[#f1f3f5] transition cursor-pointer"
               title={isMaximized ? 'Restore' : 'Maximize'}
             >
               <Maximize2 className="w-3.5 h-3.5" />

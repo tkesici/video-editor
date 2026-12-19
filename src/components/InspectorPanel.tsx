@@ -87,9 +87,9 @@ export const InspectorPanel: React.FC = () => {
 
   if (!clip) {
     return (
-      <aside className="w-[300px] bg-[#1b1d22] border-l border-[#2f333c] flex flex-col shrink-0 overflow-hidden">
-        <div className="h-9 px-3 border-b border-[#2f333c] bg-[#1f2126] flex items-center gap-2 text-xs font-medium text-[#f1f3f5]">
-          <Sliders className="w-3.5 h-3.5 text-[#9197a3]" />
+      <aside className="w-[300px] bg-[#1a1c22] border-l border-[#2e323d] flex flex-col shrink-0 overflow-hidden">
+        <div className="h-9 px-3 border-b border-[#2e323d] bg-[#1e2128] flex items-center gap-2 text-xs font-semibold text-[#f1f3f5]">
+          <Sliders className="w-3.5 h-3.5 text-[#38bdf8]" />
           <span>{t.projectSettings}</span>
         </div>
 
@@ -202,9 +202,9 @@ export const InspectorPanel: React.FC = () => {
   };
 
   return (
-    <aside className="w-[300px] bg-[#1b1d22] border-l border-[#2f333c] flex flex-col shrink-0 overflow-hidden">
+    <aside className="w-[300px] bg-[#1a1c22] border-l border-[#2e323d] flex flex-col shrink-0 overflow-hidden">
       {/* Header */}
-      <div className="p-2.5 border-b border-[#2f333c] space-y-2 bg-[#1f2126]">
+      <div className="p-2.5 border-b border-[#2e323d] space-y-2 bg-[#1e2128]">
         <div className="flex items-center justify-between gap-2">
           <div className="min-w-0">
             <div className="text-xs font-semibold text-[#f1f3f5] truncate" title={clip.name}>
@@ -240,18 +240,18 @@ export const InspectorPanel: React.FC = () => {
           </div>
         </div>
 
-        {/* Apple Pro Segmented Sub-tabs */}
-        <div className="flex bg-[#121316] p-0.5 rounded-md border border-[#2f333c] gap-0.5">
+        {/* V2 Final Cut Segmented Sub-tabs */}
+        <div className="flex bg-[#111317] p-0.5 rounded-md border border-[#2e323d] gap-0.5">
           <button
             onClick={() => setSectionTab('basic')}
             className={`flex-1 py-1 rounded text-[11px] font-medium flex items-center justify-center gap-1 transition cursor-pointer ${
               sectionTab === 'basic'
-                ? 'bg-[#2b2e36] text-[#f1f3f5]'
+                ? 'bg-[#2563eb] text-white'
                 : 'text-[#9197a3] hover:text-[#f1f3f5]'
             }`}
           >
             {clip.kind === 'text' ? <Type className="w-3 h-3" /> : <Sliders className="w-3 h-3" />}
-            <span>{clip.kind === 'text' ? t.tabText : language === 'tr' ? 'Temel' : 'Basic'}</span>
+            <span>{clip.kind === 'text' ? t.tabText : language === 'tr' ? 'Video' : 'Video'}</span>
           </button>
 
           {(clip.kind === 'video' || clip.kind === 'image') && (
@@ -259,7 +259,7 @@ export const InspectorPanel: React.FC = () => {
               onClick={() => setSectionTab('color')}
               className={`flex-1 py-1 rounded text-[11px] font-medium flex items-center justify-center gap-1 transition cursor-pointer ${
                 sectionTab === 'color'
-                  ? 'bg-[#2b2e36] text-[#f1f3f5]'
+                  ? 'bg-[#2563eb] text-white'
                   : 'text-[#9197a3] hover:text-[#f1f3f5]'
               }`}
             >
@@ -273,7 +273,7 @@ export const InspectorPanel: React.FC = () => {
               onClick={() => setSectionTab('audio')}
               className={`flex-1 py-1 rounded text-[11px] font-medium flex items-center justify-center gap-1 transition cursor-pointer ${
                 sectionTab === 'audio'
-                  ? 'bg-[#2b2e36] text-[#f1f3f5]'
+                  ? 'bg-[#2563eb] text-white'
                   : 'text-[#9197a3] hover:text-[#f1f3f5]'
               }`}
             >

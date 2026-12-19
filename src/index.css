@@ -12,7 +12,7 @@
     width: 100%;
     margin: 0;
     padding: 0;
-    background-color: #16171a;
+    background-color: #15171c;
     color: #f1f3f5;
     font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Segoe UI', 'Inter', system-ui, sans-serif;
     font-feature-settings: "cv02", "cv03", "cv04", "cv11";
@@ -24,11 +24,11 @@
   }
 
   ::-webkit-scrollbar-track {
-    background: #16171a;
+    background: #15171c;
   }
 
   ::-webkit-scrollbar-thumb {
-    background: #333741;
+    background: #2e323d;
     border-radius: 4px;
   }
 
@@ -38,10 +38,15 @@
 }
 
 input[type="range"] {
-  accent-color: #3478f6;
+  accent-color: #2563eb;
 }
 
 .monitor-well {
-  background-color: #0f1012;
-  background-image: radial-gradient(circle at center, #14161a 0%, #0f1012 75%);
+  background-color: #0d0e12;
+  background-image: radial-gradient(circle at center, #13151b 0%, #0d0e12 78%);
+}
+
+.fcp-lcd {
+  background: linear-gradient(180deg, #0b0c0f 0%, #101218 100%);
+  box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.85), 0 1px 0 rgba(255, 255, 255, 0.05);
 }
