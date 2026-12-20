@@ -358,7 +358,7 @@ app.whenReady().then(async () => {
     log('UI DOM check:', domCheck);
     assert(domCheck.textLen > 50, 'UI rendered content');
     assert(domCheck.hasTitle && !domCheck.hasOldBrand, 'App branded as Video Editor');
-    assert(domCheck.hasLogo, 'Favicon C logo mounted');
+    assert(domCheck.hasLogo, 'App logo mounted');
     assert(domCheck.buttons >= 15, 'UI rendered toolbar & dock buttons');
     assert(domCheck.canvases >= 1, 'Preview canvas mounted');
     assert(domCheck.hasBridge, 'Preload IPC bridge active');
