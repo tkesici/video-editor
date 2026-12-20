@@ -144,53 +144,59 @@ function createFaviconPng(size) {
   ]);
 }
 
-// 1. Write 512x512 icon.png
-const png512 = createFaviconPng(512);
-fs.writeFileSync(path.join(resDir, 'icon.png'), png512);
+// The app icon is drawn by hand (build-resources/icon-source.png) and its icon.png, icon.ico and icon.icns are
+// committed next to it. Only without that source is the old geometric "Favicon C" icon generated here.
+if (fs.existsSync(path.join(resDir, 'icon-source.png'))) {
+  console.log('Using the committed app icon (icon-source.png → icon.png, icon.ico, icon.icns)');
+} else {
+  // 1. Write 512x512 icon.png
+  const png512 = createFaviconPng(512);
+  fs.writeFileSync(path.join(resDir, 'icon.png'), png512);
 
-// 2. Write multi-size Windows icon.ico (16, 32, 48, 256)
-const icoSizes = [16, 32, 48, 256];
-const icoPngs = icoSizes.map((s) => createFaviconPng(s));
-const icoHeader = Buffer.alloc(6);
-icoHeader.writeUInt16LE(0, 0);
-icoHeader.writeUInt16LE(1, 2);
-icoHeader.writeUInt16LE(icoSizes.length, 4);
+  // 2. Write multi-size Windows icon.ico (16, 32, 48, 256)
+  const icoSizes = [16, 32, 48, 256];
+  const icoPngs = icoSizes.map((s) => createFaviconPng(s));
+  const icoHeader = Buffer.alloc(6);
+  icoHeader.writeUInt16LE(0, 0);
+  icoHeader.writeUInt16LE(1, 2);
+  icoHeader.writeUInt16LE(icoSizes.length, 4);
 
-let offset = 6 + icoSizes.length * 16;
-const entries = icoSizes.map((s, idx) => {
-  const buf = icoPngs[idx];
-  const entry = Buffer.alloc(16);
-  entry[0] = s >= 256 ? 0 : s;
-  entry[1] = s >= 256 ? 0 : s;
-  entry[2] = 0;
-  entry[3] = 0;
-  entry.writeUInt16LE(1, 4);
-  entry.writeUInt16LE(32, 6);
-  entry.writeUInt32LE(buf.length, 8);
-  entry.writeUInt32LE(offset, 12);
-  offset += buf.length;
-  return entry;
-});
-fs.writeFileSync(path.join(resDir, 'icon.ico'), Buffer.concat([icoHeader, ...entries, ...icoPngs]));
+  let offset = 6 + icoSizes.length * 16;
+  const entries = icoSizes.map((s, idx) => {
+    const buf = icoPngs[idx];
+    const entry = Buffer.alloc(16);
+    entry[0] = s >= 256 ? 0 : s;
+    entry[1] = s >= 256 ? 0 : s;
+    entry[2] = 0;
+    entry[3] = 0;
+    entry.writeUInt16LE(1, 4);
+    entry.writeUInt16LE(32, 6);
+    entry.writeUInt32LE(buf.length, 8);
+    entry.writeUInt32LE(offset, 12);
+    offset += buf.length;
+    return entry;
+  });
+  fs.writeFileSync(path.join(resDir, 'icon.ico'), Buffer.concat([icoHeader, ...entries, ...icoPngs]));
 
-// 3. Write Apple icon.icns (ic07=128px, ic08=256px, ic09=512px PNG chunks)
-const icnsEntries = [
-  ['ic07', createFaviconPng(128)],
-  ['ic08', createFaviconPng(256)],
-  ['ic09', png512],
-].map(([tag, data]) => {
-  const h = Buffer.alloc(8);
-  h.write(tag, 0, 4, 'ascii');
-  h.writeUInt32BE(data.length + 8, 4);
-  return Buffer.concat([h, data]);
-});
-const icnsBody = Buffer.concat(icnsEntries);
-const icnsHead = Buffer.alloc(8);
-icnsHead.write('icns', 0, 4, 'ascii');
-icnsHead.writeUInt32BE(icnsBody.length + 8, 4);
-fs.writeFileSync(path.join(resDir, 'icon.icns'), Buffer.concat([icnsHead, icnsBody]));
+  // 3. Write Apple icon.icns (ic07=128px, ic08=256px, ic09=512px PNG chunks)
+  const icnsEntries = [
+    ['ic07', createFaviconPng(128)],
+    ['ic08', createFaviconPng(256)],
+    ['ic09', png512],
+  ].map(([tag, data]) => {
+    const h = Buffer.alloc(8);
+    h.write(tag, 0, 4, 'ascii');
+    h.writeUInt32BE(data.length + 8, 4);
+    return Buffer.concat([h, data]);
+  });
+  const icnsBody = Buffer.concat(icnsEntries);
+  const icnsHead = Buffer.alloc(8);
+  icnsHead.write('icns', 0, 4, 'ascii');
+  icnsHead.writeUInt32BE(icnsBody.length + 8, 4);
+  fs.writeFileSync(path.join(resDir, 'icon.icns'), Buffer.concat([icnsHead, icnsBody]));
 
-console.log('Generated Favicon C assets: icon.png (512), multi-size icon.ico, and Apple icon.icns');
+  console.log('Generated Favicon C assets: icon.png (512), multi-size icon.ico, and Apple icon.icns');
+}
 
 const isWin = process.platform === 'win32';
 const osBinDir = path.join(binDir, isWin ? 'win' : 'mac');
