@@ -51,6 +51,7 @@ jobs:
       - uses: actions/upload-artifact@v4
         with:
           name: Video-Editor-Windows
+          retention-days: 1
           path: |
             dist-release/*.exe
             dist-release/*.blockmap
@@ -100,6 +101,7 @@ jobs:
       - uses: actions/upload-artifact@v4
         with:
           name: Video-Editor-macOS
+          retention-days: 1
           path: |
             dist-release/*.dmg
             dist-release/*.zip
