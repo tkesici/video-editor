@@ -56,6 +56,13 @@ export const PreviewMonitor: React.FC = () => {
   const audioCtxRef = useRef<AudioContext | null>(null);
   const analyserRef = useRef<AnalyserNode | null>(null);
   const [vuLevel, setVuLevel] = useState(0);
+  const [viewerMenu, setViewerMenu] = useState<{ x: number; y: number } | null>(null);
+
+  useEffect(() => {
+    const close = () => setViewerMenu(null);
+    window.addEventListener('click', close);
+    return () => window.removeEventListener('click', close);
+  }, []);
   const dragStateRef = useRef<{
     clipId: string;
     startClientX: number;
@@ -681,7 +688,14 @@ export const PreviewMonitor: React.FC = () => {
       </div>
 
       {/* Canvas Viewport + Floating Glass HUD Dock */}
-      <div className="flex-1 min-h-0 p-3 pb-2 flex flex-col items-center justify-center relative monitor-well overflow-hidden gap-2.5">
+      <div
+        onContextMenu={(e) => {
+          e.preventDefault();
+          e.stopPropagation();
+          setViewerMenu({ x: e.clientX, y: e.clientY });
+        }}
+        className="flex-1 min-h-0 p-3 pb-2 flex flex-col items-center justify-center relative monitor-well overflow-hidden gap-2.5"
+      >
         <div className="flex-1 min-h-0 w-full flex items-center justify-center overflow-hidden">
           <canvas
             ref={canvasRef}
@@ -822,6 +836,82 @@ export const PreviewMonitor: React.FC = () => {
           </div>
         </div>
       </div>
+
+      {/* Right-Click Viewer Context Menu */}
+      {viewerMenu && (
+        <div
+          className="fixed z-50 w-56 bg-[#1e2128] border border-[#383d48] rounded-md shadow-2xl py-1 text-xs text-[#f1f3f5]"
+          style={{
+            left: Math.min(window.innerWidth - 235, viewerMenu.x),
+            top: Math.min(window.innerHeight - 210, viewerMenu.y),
+          }}
+          onClick={(e) => e.stopPropagation()}
+        >
+          <button
+            onClick={() => {
+              togglePlay();
+              setViewerMenu(null);
+            }}
+            className="w-full px-3 py-1.5 text-left hover:bg-[#2563eb] hover:text-white flex justify-between cursor-pointer"
+          >
+            <span>{isPlaying ? (language === 'tr' ? 'Duraklat' : 'Pause') : (language === 'tr' ? 'Oynat' : 'Play')}</span>
+            <span className="text-[#9197a3] font-mono">Space</span>
+          </button>
+          <button
+            onClick={() => {
+              updateProject({ inPoint: playhead }, false);
+              setViewerMenu(null);
+            }}
+            className="w-full px-3 py-1.5 text-left hover:bg-[#2563eb] hover:text-white flex justify-between cursor-pointer"
+          >
+            <span>{t.setIn}</span>
+            <span className="text-[#9197a3] font-mono">I</span>
+          </button>
+          <button
+            onClick={() => {
+              updateProject({ outPoint: playhead }, false);
+              setViewerMenu(null);
+            }}
+            className="w-full px-3 py-1.5 text-left hover:bg-[#2563eb] hover:text-white flex justify-between cursor-pointer"
+          >
+            <span>{t.setOut}</span>
+            <span className="text-[#9197a3] font-mono">O</span>
+          </button>
+          {(project.inPoint !== null || project.outPoint !== null) && (
+            <button
+              onClick={() => {
+                updateProject({ inPoint: null, outPoint: null }, false);
+                setViewerMenu(null);
+              }}
+              className="w-full px-3 py-1.5 text-left hover:bg-[#2563eb] hover:text-white flex justify-between cursor-pointer"
+            >
+              <span>{t.clearInOut}</span>
+              <span className="text-[#9197a3] font-mono">Alt+X</span>
+            </button>
+          )}
+          <div className="my-1 border-t border-[#2e323d]" />
+          <button
+            onClick={() => {
+              void handleSnapshot();
+              setViewerMenu(null);
+            }}
+            className="w-full px-3 py-1.5 text-left hover:bg-[#2563eb] hover:text-white cursor-pointer"
+          >
+            {t.snapshotFrame}
+          </button>
+          {selectedClipId && (
+            <button
+              onClick={() => {
+                updateClipTransform(selectedClipId, { scale: 1, x: 0, y: 0, rotation: 0 }, true);
+                setViewerMenu(null);
+              }}
+              className="w-full px-3 py-1.5 text-left hover:bg-[#2563eb] hover:text-white cursor-pointer"
+            >
+              {language === 'tr' ? 'Klip Konumunu Sıfırla' : 'Reset Transform'}
+            </button>
+          )}
+        </div>
+      )}
     </section>
   );
 };

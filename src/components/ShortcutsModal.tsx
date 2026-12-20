@@ -9,19 +9,21 @@ export const ShortcutsModal: React.FC = () => {
   const items = [
     ['Space / K', language === 'tr' ? 'Oynat / Duraklat' : 'Play / Pause'],
     ['J / L', language === 'tr' ? 'Yavaşlat / Hızlandır (0.5x / 1x / 2x)' : 'Shuttle Speed'],
-    ['← / →', language === 'tr' ? '1 Kare Geri / İleri' : 'Step Frame Back / Forward'],
+    ['← / → (Shift: 5x)', language === 'tr' ? '1 Kare (Shift ile 5 Kare) Geri / İleri' : 'Step 1 (or 5) Frames'],
+    ['↑ / ↓', language === 'tr' ? 'Önceki / Sonraki Kesim Noktasına Atla' : 'Previous / Next Edit Point'],
     ['Home / End', language === 'tr' ? 'Başa / Sona Git' : 'Jump to Start / End'],
     ['V / C', language === 'tr' ? 'Seçim Aracı / Jilet Kesme Aracı' : 'Select Tool / Razor Tool'],
     ['S / Ctrl+B', language === 'tr' ? 'İmleçten Böl (Split)' : 'Split at Playhead'],
     ['Q / W', language === 'tr' ? 'Başlangıcı / Bitişi İmlece Kes' : 'Trim Start / End to Playhead'],
-    ['I / O', language === 'tr' ? 'Giriş (In) / Çıkış (Out) İşaretle' : 'Mark In / Out'],
-    ['Delete', language === 'tr' ? 'Seçili Klibi Sil' : 'Delete Selected Clip'],
-    ['Shift + Delete', language === 'tr' ? 'Kaydırarak Sil (Ripple Delete)' : 'Ripple Delete'],
+    ['I / O (Alt+X)', language === 'tr' ? 'Giriş / Çıkış İşaretle (Alt+X: Temizle)' : 'Mark In / Out (Alt+X: Clear)'],
+    ['Ctrl + C / V / Alt+V', language === 'tr' ? 'Klibi Kopyala / Yapıştır / Efekt Yapıştır' : 'Copy / Paste Clip / Paste Effects'],
+    ['Delete / Shift+Del', language === 'tr' ? 'Sil / Kaydırarak Sil (Ripple Delete)' : 'Delete / Ripple Delete'],
     ['Ctrl + D', language === 'tr' ? 'Klibi Çoğalt' : 'Duplicate Clip'],
     ['Ctrl + Z / Ctrl + Y', language === 'tr' ? 'Geri Al / Yinele' : 'Undo / Redo'],
-    ['N', language === 'tr' ? 'Manyetik Hizalamayı Aç/Kapat' : 'Toggle Magnetic Snap'],
-    ['Ctrl + Tekerlek', language === 'tr' ? 'Zaman Çizelgesi Yakınlaştır' : 'Zoom Timeline'],
-    ['Ctrl + S', language === 'tr' ? 'Projeyi Kaydet' : 'Save Project'],
+    ['N / Shift+Z', language === 'tr' ? 'Manyetik Hizalama / Çizelgeyi Sığdır' : 'Snap Toggle / Fit Timeline'],
+    ['+ / - (Ctrl+Tekerlek)', language === 'tr' ? 'Zaman Çizelgesini Yakınlaştır / Uzaklaştır' : 'Zoom Timeline In / Out'],
+    ['Ctrl + M / Ctrl + E', language === 'tr' ? 'Dışa Aktar Penceresini Aç' : 'Open Export Dialog'],
+    ['Ctrl + S / Ctrl + I', language === 'tr' ? 'Projeyi Kaydet / Medya İçe Aktar' : 'Save Project / Import Media'],
   ];
 
   return (

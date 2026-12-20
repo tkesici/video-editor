@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import {
   ArrowRightLeft,
   Film,
@@ -37,6 +37,7 @@ export const LeftDock: React.FC<LeftDockProps> = ({ onImportPaths, onOpenImportD
     updateClipEffects,
     updateClip,
     detachAudio,
+    playhead,
     showToast,
   } = useEditorStore();
 
@@ -44,6 +45,13 @@ export const LeftDock: React.FC<LeftDockProps> = ({ onImportPaths, onOpenImportD
   const [search, setSearch] = useState('');
   const [typeFilter, setTypeFilter] = useState<'all' | MediaType>('all');
   const [isDraggingFiles, setIsDraggingFiles] = useState(false);
+  const [assetMenu, setAssetMenu] = useState<{ x: number; y: number; asset: MediaAsset } | null>(null);
+
+  useEffect(() => {
+    const close = () => setAssetMenu(null);
+    window.addEventListener('click', close);
+    return () => window.removeEventListener('click', close);
+  }, []);
 
   const selectedClip = useMemo(
     () => clips.find((c) => c.id === selectedClipId) || null,
@@ -242,6 +250,11 @@ export const LeftDock: React.FC<LeftDockProps> = ({ onImportPaths, onOpenImportD
                       e.dataTransfer.effectAllowed = 'copy';
                     }}
                     onDoubleClick={() => addClipFromAsset(asset)}
+                    onContextMenu={(e) => {
+                      e.preventDefault();
+                      e.stopPropagation();
+                      setAssetMenu({ x: e.clientX, y: e.clientY, asset });
+                    }}
                     className="group bg-[#111317] hover:bg-[#181b22] border border-[#2e323d] hover:border-[#2563eb] rounded-md overflow-hidden transition cursor-grab active:cursor-grabbing"
                   >
                     <div className="flex gap-2 p-2 items-center">
@@ -512,6 +525,47 @@ export const LeftDock: React.FC<LeftDockProps> = ({ onImportPaths, onOpenImportD
           </div>
         )}
       </div>
+
+      {/* Right-Click Media Asset Context Menu */}
+      {assetMenu && (
+        <div
+          className="fixed z-50 w-52 bg-[#1e2128] border border-[#383d48] rounded-md shadow-2xl py-1 text-xs text-[#f1f3f5]"
+          style={{
+            left: Math.min(window.innerWidth - 220, assetMenu.x),
+            top: Math.min(window.innerHeight - 160, assetMenu.y),
+          }}
+          onClick={(e) => e.stopPropagation()}
+        >
+          <button
+            onClick={() => {
+              addClipFromAsset(assetMenu.asset);
+              setAssetMenu(null);
+            }}
+            className="w-full px-3 py-1.5 text-left hover:bg-[#2563eb] hover:text-white cursor-pointer"
+          >
+            {language === 'tr' ? 'Zaman Çizelgesine Ekle' : 'Add to Timeline'}
+          </button>
+          <button
+            onClick={() => {
+              addClipFromAsset(assetMenu.asset, undefined, playhead);
+              setAssetMenu(null);
+            }}
+            className="w-full px-3 py-1.5 text-left hover:bg-[#2563eb] hover:text-white cursor-pointer"
+          >
+            {language === 'tr' ? 'Oynatma İmlecine Ekle' : 'Insert at Playhead'}
+          </button>
+          <div className="my-1 border-t border-[#2e323d]" />
+          <button
+            onClick={() => {
+              removeAsset(assetMenu.asset.id);
+              setAssetMenu(null);
+            }}
+            className="w-full px-3 py-1.5 text-left hover:bg-[#ef4444] text-[#fca5a5] hover:text-white cursor-pointer"
+          >
+            {language === 'tr' ? 'Kütüphaneden Kaldır' : 'Remove from Library'}
+          </button>
+        </div>
+      )}
     </aside>
   );
 };

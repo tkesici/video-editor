@@ -100,9 +100,34 @@ export const App: React.FC = () => {
           s.splitAtPlayhead();
           return;
         }
+        if (k === 'c' && s.selectedClipId) {
+          e.preventDefault();
+          s.copySelectedClip();
+          s.showToast(s.language === 'tr' ? 'Klip kopyalandı.' : 'Clip copied.', 'info');
+          return;
+        }
+        if (k === 'v') {
+          e.preventDefault();
+          if (e.altKey && s.selectedClipId) {
+            s.pasteClipEffects(s.selectedClipId);
+          } else {
+            s.pasteClipAtPlayhead();
+          }
+          return;
+        }
         if (k === 'd' && s.selectedClipId) {
           e.preventDefault();
           s.duplicateClip(s.selectedClipId);
+          return;
+        }
+        if (k === 'm' || k === 'e') {
+          e.preventDefault();
+          s.setExportModalOpen(true);
+          return;
+        }
+        if (k === '/') {
+          e.preventDefault();
+          s.setShortcutsModalOpen(!s.shortcutsModalOpen);
           return;
         }
         if (k === 'i') {
@@ -136,6 +161,25 @@ export const App: React.FC = () => {
         return;
       }
 
+      if (e.altKey) {
+        const ak = e.key.toLowerCase();
+        if (ak === 'x') {
+          e.preventDefault();
+          s.updateProject({ inPoint: null, outPoint: null }, false);
+          return;
+        }
+        if (ak === 'i') {
+          e.preventDefault();
+          s.updateProject({ inPoint: null }, false);
+          return;
+        }
+        if (ak === 'o') {
+          e.preventDefault();
+          s.updateProject({ outPoint: null }, false);
+          return;
+        }
+      }
+
       switch (e.key) {
         case ' ':
         case 'k':
@@ -161,12 +205,20 @@ export const App: React.FC = () => {
         case 'ArrowLeft':
           e.preventDefault();
           s.setIsPlaying(false);
-          s.setPlayhead(Math.max(0, s.playhead - 1 / (s.project.fps || 30)));
+          s.setPlayhead(Math.max(0, s.playhead - (e.shiftKey ? 5 : 1) / (s.project.fps || 30)));
           break;
         case 'ArrowRight':
           e.preventDefault();
           s.setIsPlaying(false);
-          s.setPlayhead(s.playhead + 1 / (s.project.fps || 30));
+          s.setPlayhead(s.playhead + (e.shiftKey ? 5 : 1) / (s.project.fps || 30));
+          break;
+        case 'ArrowUp':
+          e.preventDefault();
+          s.stepToEditPoint(-1);
+          break;
+        case 'ArrowDown':
+          e.preventDefault();
+          s.stepToEditPoint(1);
           break;
         case 'Home':
           e.preventDefault();
@@ -209,6 +261,27 @@ export const App: React.FC = () => {
         case 'n':
         case 'N':
           s.toggleSnap();
+          break;
+        case 'z':
+        case 'Z':
+          if (e.shiftKey) {
+            e.preventDefault();
+            s.triggerFitTimeline();
+          }
+          break;
+        case '=':
+        case '+':
+          s.setPixelsPerSecond(s.pixelsPerSecond * 1.25);
+          break;
+        case '-':
+          s.setPixelsPerSecond(s.pixelsPerSecond * 0.78);
+          break;
+        case '?':
+          s.setShortcutsModalOpen(true);
+          break;
+        case 'Escape':
+          s.setShortcutsModalOpen(false);
+          s.selectClip(null);
           break;
         case 'Delete':
         case 'Backspace':

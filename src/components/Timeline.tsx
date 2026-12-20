@@ -1,4 +1,4 @@
-import React, { useMemo, useRef, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import {
   Copy,
   Eye,
@@ -67,6 +67,12 @@ export const Timeline: React.FC<TimelineProps> = ({ onImportPaths }) => {
     copyClipEffects,
     pasteClipEffects,
     copiedEffects,
+    copiedClip,
+    copySelectedClip,
+    pasteClipAtPlayhead,
+    updateClip,
+    closeGapAt,
+    fitTimelineTick,
     pushHistory,
   } = useEditorStore();
 
@@ -82,6 +88,27 @@ export const Timeline: React.FC<TimelineProps> = ({ onImportPaths }) => {
     y: number;
     clip: TimelineClip;
   } | null>(null);
+  const [trackMenu, setTrackMenu] = useState<{
+    x: number;
+    y: number;
+    track: Track;
+    time: number;
+  } | null>(null);
+
+  useEffect(() => {
+    const close = () => {
+      setContextMenu(null);
+      setTrackMenu(null);
+    };
+    window.addEventListener('click', close);
+    return () => window.removeEventListener('click', close);
+  }, []);
+
+  useEffect(() => {
+    if (fitTimelineTick > 0) {
+      handleFitZoom();
+    }
+  }, [fitTimelineTick]);
 
   const assetMap = useMemo(() => {
     const m = new Map<string, MediaAsset>();
@@ -411,6 +438,7 @@ export const Timeline: React.FC<TimelineProps> = ({ onImportPaths }) => {
           e.preventDefault();
           e.stopPropagation();
           selectClip(clip.id);
+          setTrackMenu(null);
           setContextMenu({ x: e.clientX, y: e.clientY, clip });
         }}
         className={`absolute top-1 bottom-1 rounded-[5px] border overflow-hidden select-none group ${clipStyles.body} ${
@@ -856,6 +884,19 @@ export const Timeline: React.FC<TimelineProps> = ({ onImportPaths }) => {
                         setPlayhead(clientXToTime(e.clientX));
                       }
                     }}
+                    onContextMenu={(e) => {
+                      if (e.target === e.currentTarget) {
+                        e.preventDefault();
+                        e.stopPropagation();
+                        setContextMenu(null);
+                        setTrackMenu({
+                          x: e.clientX,
+                          y: e.clientY,
+                          track,
+                          time: clientXToTime(e.clientX),
+                        });
+                      }
+                    }}
                     className={`flex-1 relative ${
                       track.locked
                         ? 'bg-[#101216] opacity-60'
@@ -956,13 +997,51 @@ export const Timeline: React.FC<TimelineProps> = ({ onImportPaths }) => {
           )}
           <button
             onClick={() => {
+              selectClip(contextMenu.clip.id);
+              copySelectedClip();
+              setContextMenu(null);
+            }}
+            className="w-full px-3 py-1.5 text-left hover:bg-[#3478f6] hover:text-white flex justify-between"
+          >
+            <span>{language === 'tr' ? 'Klibi Kopyala' : 'Copy Clip'}</span>
+            <span className="text-[#9197a3] font-mono">Ctrl+C</span>
+          </button>
+          <button
+            onClick={() => {
               duplicateClip(contextMenu.clip.id);
               setContextMenu(null);
             }}
-            className="w-full px-3 py-1.5 text-left hover:bg-[#3478f6] hover:text-white"
+            className="w-full px-3 py-1.5 text-left hover:bg-[#3478f6] hover:text-white flex justify-between"
           >
-            {t.duplicate}
+            <span>{t.duplicate}</span>
+            <span className="text-[#9197a3] font-mono">Ctrl+D</span>
           </button>
+          {(contextMenu.clip.kind === 'video' || contextMenu.clip.kind === 'audio') && (
+            <>
+              <button
+                onClick={() => {
+                  updateClip(contextMenu.clip.id, { muted: !contextMenu.clip.muted });
+                  setContextMenu(null);
+                }}
+                className="w-full px-3 py-1.5 text-left hover:bg-[#3478f6] hover:text-white"
+              >
+                {contextMenu.clip.muted
+                  ? language === 'tr' ? 'Sesi Aç (Unmute)' : 'Unmute Clip'
+                  : language === 'tr' ? 'Sesi Kapat (Mute)' : 'Mute Clip'}
+              </button>
+              <button
+                onClick={() => {
+                  updateClip(contextMenu.clip.id, { reverse: !contextMenu.clip.reverse });
+                  setContextMenu(null);
+                }}
+                className="w-full px-3 py-1.5 text-left hover:bg-[#3478f6] hover:text-white"
+              >
+                {contextMenu.clip.reverse
+                  ? language === 'tr' ? 'Normal Oynat (İleri)' : 'Play Forward'
+                  : language === 'tr' ? 'Ters Oynat (Reverse)' : 'Reverse Clip'}
+              </button>
+            </>
+          )}
           {(contextMenu.clip.kind === 'video' || contextMenu.clip.kind === 'image') && (
             <>
               <button
@@ -1007,6 +1086,81 @@ export const Timeline: React.FC<TimelineProps> = ({ onImportPaths }) => {
           >
             <span>{t.rippleDelete}</span>
             <span className="text-[#9197a3] font-mono">Shift+Del</span>
+          </button>
+        </div>
+      )}
+
+      {/* Right-click Empty Track Context Menu (NLE standard: Close Gap / Track Controls / Paste) */}
+      {trackMenu && (
+        <div
+          className="fixed z-50 w-56 bg-[#1e2128] border border-[#383d48] rounded-md shadow-2xl py-1 text-xs text-[#f1f3f5]"
+          style={{
+            left: Math.min(window.innerWidth - 235, trackMenu.x),
+            top: Math.min(window.innerHeight - 230, trackMenu.y),
+          }}
+          onClick={(e) => e.stopPropagation()}
+        >
+          <button
+            onClick={() => {
+              closeGapAt(trackMenu.track.id, trackMenu.time);
+              setTrackMenu(null);
+            }}
+            className="w-full px-3 py-1.5 text-left hover:bg-[#2563eb] hover:text-white cursor-pointer"
+          >
+            {language === 'tr' ? 'Boşluğu Kapat (Close Gap)' : 'Ripple Delete Gap'}
+          </button>
+          <button
+            onClick={() => {
+              setPlayhead(trackMenu.time);
+              setTrackMenu(null);
+            }}
+            className="w-full px-3 py-1.5 text-left hover:bg-[#2563eb] hover:text-white cursor-pointer"
+          >
+            {language === 'tr' ? 'İmleci Buraya Taşı' : 'Move Playhead Here'}
+          </button>
+          {copiedClip && (
+            <button
+              onClick={() => {
+                setPlayhead(trackMenu.time);
+                pasteClipAtPlayhead();
+                setTrackMenu(null);
+              }}
+              className="w-full px-3 py-1.5 text-left hover:bg-[#2563eb] hover:text-white flex justify-between cursor-pointer"
+            >
+              <span>{language === 'tr' ? 'Klibi Yapıştır' : 'Paste Clip'}</span>
+              <span className="text-[#9197a3] font-mono">Ctrl+V</span>
+            </button>
+          )}
+          <div className="my-1 border-t border-[#2e323d]" />
+          <button
+            onClick={() => {
+              addTrack('video');
+              setTrackMenu(null);
+            }}
+            className="w-full px-3 py-1.5 text-left hover:bg-[#2563eb] hover:text-white cursor-pointer"
+          >
+            {language === 'tr' ? 'Yeni Video Kanalı Ekle' : 'Add Video Track'}
+          </button>
+          <button
+            onClick={() => {
+              addTrack('audio');
+              setTrackMenu(null);
+            }}
+            className="w-full px-3 py-1.5 text-left hover:bg-[#2563eb] hover:text-white cursor-pointer"
+          >
+            {language === 'tr' ? 'Yeni Ses Kanalı Ekle' : 'Add Audio Track'}
+          </button>
+          <div className="my-1 border-t border-[#2e323d]" />
+          <button
+            onClick={() => {
+              toggleTrackFlag(trackMenu.track.id, 'locked');
+              setTrackMenu(null);
+            }}
+            className="w-full px-3 py-1.5 text-left hover:bg-[#2563eb] hover:text-white cursor-pointer"
+          >
+            {trackMenu.track.locked
+              ? language === 'tr' ? 'Kanal Kilidini Aç' : 'Unlock Track'
+              : language === 'tr' ? 'Kanalı Kilitle' : 'Lock Track'}
           </button>
         </div>
       )}

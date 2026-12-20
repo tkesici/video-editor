@@ -362,6 +362,31 @@ app.whenReady().then(async () => {
     assert(domCheck.buttons >= 15, 'UI rendered toolbar & dock buttons');
     assert(domCheck.canvases >= 1, 'Preview canvas mounted');
     assert(domCheck.hasBridge, 'Preload IPC bridge active');
+
+    // Verify keyboard shortcuts modal ('?') + Escape close + Preview right-click menu
+    win.webContents.sendInputEvent({ type: 'keyDown', keyCode: '?', modifiers: ['shift'] });
+    await new Promise((r) => setTimeout(r, 150));
+    const shortcutsOpen = await win.webContents.executeJavaScript(`document.body.innerText.includes('Klavye Kısayolları')`);
+    assert(shortcutsOpen, 'Shortcuts modal opens with ?');
+    win.webContents.sendInputEvent({ type: 'keyDown', keyCode: 'Escape' });
+    await new Promise((r) => setTimeout(r, 150));
+    await win.webContents.executeJavaScript(`
+      (() => {
+        const c = document.querySelector('canvas');
+        if (c) {
+          const r = c.getBoundingClientRect();
+          c.dispatchEvent(new MouseEvent('contextmenu', {
+            bubbles: true, cancelable: true, clientX: r.left + 40, clientY: r.top + 40, button: 2
+          }));
+        }
+      })();
+    `);
+    await new Promise((r) => setTimeout(r, 150));
+    const viewerCtxOpen = await win.webContents.executeJavaScript(
+      `(document.body.textContent || '').includes('Giriş İşaretle (I)') && (document.body.textContent || '').includes('Kareyi PNG Kaydet')`
+    );
+    assert(viewerCtxOpen, 'Preview right-click context menu opens');
+
     assert(consoleErrors.length === 0, `Console errors: ${consoleErrors.join('; ')}`);
 
     win.destroy();

@@ -83,6 +83,8 @@ export interface EditorState {
   exportModalOpen: boolean;
   shortcutsModalOpen: boolean;
   copiedEffects: ClipEffects | null;
+  copiedClip: TimelineClip | null;
+  fitTimelineTick: number;
   past: HistorySnapshot[];
   future: HistorySnapshot[];
   toast: ToastState | null;
@@ -139,6 +141,11 @@ export interface EditorState {
   detachAudio: (clipId: string) => void;
   copyClipEffects: (clipId: string) => void;
   pasteClipEffects: (clipId: string) => void;
+  copySelectedClip: () => void;
+  pasteClipAtPlayhead: () => void;
+  stepToEditPoint: (dir: -1 | 1) => void;
+  closeGapAt: (trackId: string, timeSec: number) => void;
+  triggerFitTimeline: () => void;
 
   newProject: () => void;
   loadSavedProject: (saved: SavedProject, filePath: string) => void;
@@ -168,6 +175,8 @@ export const useEditorStore = create<EditorState>((set, get) => ({
   exportModalOpen: false,
   shortcutsModalOpen: false,
   copiedEffects: null,
+  copiedClip: null,
+  fitTimelineTick: 0,
   past: [],
   future: [],
   toast: null,
@@ -821,6 +830,84 @@ export const useEditorStore = create<EditorState>((set, get) => ({
     if (!copiedEffects) return;
     get().updateClipEffects(clipId, copiedEffects, true);
   },
+
+  copySelectedClip: () => {
+    const { clips, selectedClipId } = get();
+    const src = clips.find((c) => c.id === selectedClipId);
+    if (!src) return;
+    set({ copiedClip: JSON.parse(JSON.stringify(src)) });
+  },
+
+  pasteClipAtPlayhead: () => {
+    const { copiedClip, tracks, playhead } = get();
+    if (!copiedClip) return;
+    const track = tracks.find((t) => t.id === copiedClip.trackId && !t.locked) ||
+      tracks.find((t) => isCompatibleTrack(copiedClip.kind, t.type) && !t.locked);
+    if (!track) return;
+    get().pushHistory();
+    const clone: TimelineClip = {
+      ...JSON.parse(JSON.stringify(copiedClip)),
+      id: uid('clip'),
+      trackId: track.id,
+      startTime: Math.max(0, playhead),
+    };
+    set((s) => ({
+      clips: [...s.clips, clone],
+      selectedClipId: clone.id,
+    }));
+  },
+
+  stepToEditPoint: (dir) => {
+    const { clips, playhead } = get();
+    const pts = new Set<number>([0]);
+    for (const c of clips) {
+      pts.add(Number(c.startTime.toFixed(4)));
+      pts.add(Number((c.startTime + c.duration).toFixed(4)));
+    }
+    const sorted = Array.from(pts).sort((a, b) => a - b);
+    const eps = 0.015;
+    if (dir < 0) {
+      for (let i = sorted.length - 1; i >= 0; i--) {
+        if (sorted[i] < playhead - eps) {
+          set({ playhead: sorted[i], isPlaying: false });
+          return;
+        }
+      }
+      set({ playhead: 0, isPlaying: false });
+    } else {
+      for (let i = 0; i < sorted.length; i++) {
+        if (sorted[i] > playhead + eps) {
+          set({ playhead: sorted[i], isPlaying: false });
+          return;
+        }
+      }
+    }
+  },
+
+  closeGapAt: (trackId, timeSec) => {
+    const { clips, tracks } = get();
+    const tr = tracks.find((t) => t.id === trackId);
+    if (!tr || tr.locked) return;
+    const onTrack = clips
+      .filter((c) => c.trackId === trackId)
+      .sort((a, b) => a.startTime - b.startTime);
+    const prev = [...onTrack].reverse().find((c) => c.startTime + c.duration <= timeSec + 0.02);
+    const next = onTrack.find((c) => c.startTime > timeSec - 0.02);
+    if (!next) return;
+    const gapStart = prev ? prev.startTime + prev.duration : 0;
+    const gapSize = next.startTime - gapStart;
+    if (gapSize <= 0.01) return;
+    get().pushHistory();
+    set((s) => ({
+      clips: s.clips.map((c) =>
+        c.trackId === trackId && c.startTime >= next.startTime - 0.001
+          ? { ...c, startTime: Math.max(0, c.startTime - gapSize) }
+          : c
+      ),
+    }));
+  },
+
+  triggerFitTimeline: () => set((s) => ({ fitTimelineTick: s.fitTimelineTick + 1 })),
 
   newProject: () => {
     set({
